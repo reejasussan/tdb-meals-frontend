@@ -72,7 +72,7 @@
   }
 
   .tdb-input {
-    @apply min-h-11 w-full rounded-lg border border-input-border bg-input-bg px-3 py-2 text-sm text-primary-dark placeholder:text-text-muted transition-colors focus:border-primary focus:bg-card disabled:cursor-not-allowed disabled:opacity-70;
+    @apply min-h-11 w-full rounded-lg border border-input-border bg-input-bg px-3 py-2 text-sm text-primary-dark placeholder:text-text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-stone-300 focus:border-stone-400 focus:bg-card disabled:cursor-not-allowed disabled:opacity-70;
   }
 
   .tdb-price {

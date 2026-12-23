@@ -12,6 +12,7 @@ import {
 import { formatINR } from '../utils/currency';
 import { CartSummary } from './CartSummary';
 import { ErrorBanner } from './ErrorBanner';
+import { MapPinIcon } from './MapPinIcon';
 import { OrderConfirmation } from './OrderConfirmation';
 import { OrderForm, type OrderFormValues } from './OrderForm';
 import { StatusBadge } from './StatusBadge';
@@ -331,7 +332,10 @@ export function MealsListPage() {
                 ))}
               </select>
               {selectedCentre && (
-                <p className="text-xs text-text-muted">{selectedCentre.location}</p>
+                <p className="flex items-center gap-1.5 text-xs text-text-muted">
+                  <MapPinIcon className="h-3.5 w-3.5 text-slate-400" />
+                  <span>{selectedCentre.location}</span>
+                </p>
               )}
             </div>
 
