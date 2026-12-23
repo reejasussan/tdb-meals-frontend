@@ -11,45 +11,46 @@ export function TdbMealsLogo({ className = 'h-10 w-10' }: TdbMealsLogoProps) {
       aria-hidden="true"
       className={`shrink-0 ${className}`}
     >
-      {/* Rounded emblem */}
       <rect width="40" height="40" rx="10" fill="#176B45" />
-      <rect x="1.25" y="1.25" width="37.5" height="37.5" rx="8.75" stroke="#D6A84B" strokeWidth="1.5" />
-
-      {/* Gentle rising steam wisps */}
-      <path
-        d="M15.5 14.5C15.5 13 17 12.6 17 11.2"
+      <rect
+        x="1.25"
+        y="1.25"
+        width="37.5"
+        height="37.5"
+        rx="8.75"
         stroke="#D6A84B"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <path
-        d="M20 13.8C20 12.1 21.5 11.7 21.5 10.2"
-        stroke="#D6A84B"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <path
-        d="M24.5 14.5C24.5 13 26 12.6 26 11.2"
-        stroke="#D6A84B"
-        strokeWidth="1.75"
-        strokeLinecap="round"
+        strokeWidth="1.5"
       />
 
-      {/* Meal bowl rim & dome */}
-      <path d="M10.5 19.5H29.5" stroke="#F8F7F1" strokeWidth="2" strokeLinecap="round" />
+      {/* Fork (left) */}
       <path
-        d="M11.5 20C11.5 25.2 15.2 28.5 20 28.5C24.8 28.5 28.5 25.2 28.5 20H11.5Z"
+        d="M11.5 9.5V16.5C11.5 18.7 13 20 14.5 20C16 20 17.5 18.7 17.5 16.5V9.5"
+        stroke="#F8F7F1"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14.5 9.5V30.5"
+        stroke="#F8F7F1"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+
+      {/* Knife (right) */}
+      <path
+        d="M26 9.5C23.5 11.2 22.5 14.8 22.5 18.5C22.5 20 23.4 21 25 21H26V9.5Z"
         fill="#F8F7F1"
+        stroke="#F8F7F1"
+        strokeWidth="1"
+        strokeLinejoin="round"
       />
-
-      {/* Leaf accent inside bowl */}
       <path
-        d="M17.2 24.4C17.2 22.3 19.3 21.2 22.2 21.2C22.2 23.6 20.5 25.4 18.2 25.4C17.8 25.4 17.5 25 17.2 24.4Z"
-        fill="#176B45"
+        d="M25.75 21V30.5"
+        stroke="#F8F7F1"
+        strokeWidth="2.25"
+        strokeLinecap="round"
       />
-
-      {/* Base plate line */}
-      <path d="M13 31H27" stroke="#D6A84B" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   );
 }
