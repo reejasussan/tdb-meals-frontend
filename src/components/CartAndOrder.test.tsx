@@ -108,7 +108,7 @@ describe('Cart and Order Form', () => {
     expect(screen.getByLabelText(/pilgrim name/i)).toHaveFocus();
   });
 
-  it('validates clean form input and loads dining halls for the chosen centre', async () => {
+  it('places an order for the chosen centre dining hall and shows confirmation', async () => {
     const user = userEvent.setup();
     render(<MealsListPage />);
 
@@ -123,9 +123,10 @@ describe('Cart and Order Form', () => {
 
     await user.click(screen.getByRole('button', { name: /place order/i }));
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      /order details validated for anand krishnan at sannidhanam east dining hall/i,
-    );
+    const confirmation = await screen.findByRole('status');
+    expect(confirmation).toHaveTextContent(/tdb-/i);
+    expect(confirmation).toHaveTextContent('Sannidhanam East Dining Hall');
+    expect(confirmation).toHaveTextContent('₹60');
   });
 
   it('asks for inline confirmation before switching centres with items in cart', async () => {
