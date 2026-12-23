@@ -5,6 +5,7 @@
   html,
   body {
     overflow-x: clip;
+    font-family: var(--font-sans);
     background-color: var(--color-cream);
     color: var(--color-primary-dark);
   }

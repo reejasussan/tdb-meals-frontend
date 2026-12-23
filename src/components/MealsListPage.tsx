@@ -13,6 +13,7 @@ import { formatINR } from '../utils/currency';
 import { CartSummary } from './CartSummary';
 import { ErrorBanner } from './ErrorBanner';
 import { OrderForm } from './OrderForm';
+import { StatusBadge } from './StatusBadge';
 
 export function MealsListPage() {
   const initialCartRef = useRef<ReturnType<typeof loadPersistedCart> | undefined>(undefined);
@@ -211,10 +212,10 @@ export function MealsListPage() {
   return (
     <section aria-labelledby="meals-heading" className="space-y-6">
       <div className="space-y-1">
-        <h2 id="meals-heading" className="text-xl font-bold text-stone-900 sm:text-2xl">
+        <h2 id="meals-heading" className="text-xl font-bold text-primary-dark sm:text-2xl">
           Vegetarian Meal Coupons
         </h2>
-        <p className="text-sm text-stone-700">
+        <p className="text-sm text-text-muted">
           Choose a pilgrim centre to browse available vegetarian meal types and place a coupon
           order.
         </p>
@@ -222,9 +223,12 @@ export function MealsListPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-5">
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:grid-cols-2 sm:p-5">
+          <div className="tdb-card grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5">
             <div className="min-w-0 space-y-1.5">
-              <label htmlFor="centre-select" className="block text-sm font-semibold text-stone-900">
+              <label
+                htmlFor="centre-select"
+                className="block text-sm font-semibold text-primary-dark"
+              >
                 Pilgrim centre
               </label>
               <select
@@ -232,7 +236,7 @@ export function MealsListPage() {
                 value={selectedCentreId}
                 onChange={(event) => handleCentreChange(event.target.value)}
                 disabled={centresLoading || centres.length === 0}
-                className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600"
+                className="tdb-input"
               >
                 {centresLoading && <option value="">Loading centres...</option>}
                 {!centresLoading && centres.length === 0 && (
@@ -245,12 +249,12 @@ export function MealsListPage() {
                 ))}
               </select>
               {selectedCentre && (
-                <p className="text-xs text-stone-600">{selectedCentre.location}</p>
+                <p className="text-xs text-text-muted">{selectedCentre.location}</p>
               )}
             </div>
 
             <div className="min-w-0 space-y-1.5">
-              <label htmlFor="meal-search" className="block text-sm font-semibold text-stone-900">
+              <label htmlFor="meal-search" className="block text-sm font-semibold text-primary-dark">
                 Search meals
               </label>
               <div className="flex gap-2">
@@ -262,13 +266,13 @@ export function MealsListPage() {
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="e.g. Lunch, Breakfast, Dosa"
                   disabled={!selectedCentreId || mealsLoading}
-                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600"
+                  className="tdb-input min-w-0 flex-1"
                 />
                 {searchQuery !== '' && (
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 hover:bg-stone-100"
+                    className="tdb-btn-secondary min-h-11 shrink-0 px-3"
                   >
                     Clear
                   </button>
@@ -281,7 +285,7 @@ export function MealsListPage() {
             <div
               role="region"
               aria-label="Confirm centre switch"
-              className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"
+              className="space-y-3 rounded-xl border border-status-pending-border bg-status-pending-bg p-4 text-status-pending-text"
             >
               <p className="text-sm font-medium">
                 Switching to <strong>{pendingCentre.name}</strong> will clear your current cart.
@@ -291,14 +295,14 @@ export function MealsListPage() {
                 <button
                   type="button"
                   onClick={handleConfirmCentreSwitch}
-                  className="inline-flex min-h-10 items-center justify-center rounded-lg bg-orange-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-orange-900"
+                  className="tdb-btn-primary px-3.5"
                 >
                   Switch &amp; clear cart
                 </button>
                 <button
                   type="button"
                   onClick={handleCancelCentreSwitch}
-                  className="inline-flex min-h-10 items-center justify-center rounded-lg border border-amber-400 bg-white px-3.5 py-2 text-sm font-semibold text-stone-900 hover:bg-amber-100"
+                  className="tdb-btn-secondary px-3.5"
                 >
                   Keep current centre
                 </button>
@@ -314,20 +318,20 @@ export function MealsListPage() {
           )}
 
           {!centresLoading && !centresError && centres.length === 0 && (
-            <div className="rounded-xl border border-stone-200 bg-white p-6 text-center text-sm text-stone-700">
+            <div className="tdb-card p-6 text-center text-sm text-text-muted">
               No pilgrim centres are currently listed.
             </div>
           )}
 
           {!centresError && selectedCentreId && mealsLoading && (
             <div role="status" aria-live="polite" className="space-y-3">
-              <p className="text-sm font-medium text-stone-700">Loading meals...</p>
+              <p className="text-sm font-medium text-text-muted">Loading meals...</p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {[1, 2, 3, 4].map((skeleton) => (
                   <div
                     key={skeleton}
                     aria-hidden="true"
-                    className="h-28 animate-pulse rounded-xl border border-stone-200 bg-stone-100"
+                    className="h-28 animate-pulse rounded-xl border border-border-subtle bg-input-bg"
                   />
                 ))}
               </div>
@@ -343,7 +347,7 @@ export function MealsListPage() {
 
           {!centresError && !mealsLoading && !mealsError && selectedCentreId && (
             <div className="space-y-3">
-              <p aria-live="polite" className="text-sm text-stone-700">
+              <p aria-live="polite" className="text-sm text-text-muted">
                 {filteredMeals.length === 0
                   ? searchQuery.trim()
                     ? `No meals match "${searchQuery.trim()}".`
@@ -354,8 +358,8 @@ export function MealsListPage() {
               </p>
 
               {filteredMeals.length === 0 ? (
-                <div className="rounded-xl border border-stone-200 bg-white p-6 text-center">
-                  <p className="text-sm text-stone-700">
+                <div className="tdb-card p-6 text-center">
+                  <p className="text-sm text-text-muted">
                     {searchQuery.trim()
                       ? 'Try a different keyword or clear the search filter.'
                       : 'Please check back later or choose another pilgrim centre.'}
@@ -364,7 +368,7 @@ export function MealsListPage() {
                     <button
                       type="button"
                       onClick={handleClearSearch}
-                      className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-100"
+                      className="tdb-btn-secondary mt-4"
                     >
                       Clear search
                     </button>
@@ -379,36 +383,34 @@ export function MealsListPage() {
                         key={meal.id}
                         className={`flex min-w-0 flex-col justify-between gap-3 rounded-xl border p-4 ${
                           meal.active
-                            ? 'border-stone-200 bg-white shadow-xs'
-                            : 'border-stone-200 bg-stone-100'
+                            ? 'border-border-subtle bg-card shadow-xs'
+                            : 'border-border-subtle bg-input-bg'
                         }`}
                       >
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <h3
                               className={`min-w-0 text-base font-semibold break-words ${
-                                meal.active ? 'text-stone-900' : 'text-stone-700'
+                                meal.active ? 'text-primary-dark' : 'text-text-muted'
                               }`}
                             >
                               {meal.name}
                             </h3>
                             <span
-                              className={`shrink-0 text-base font-bold ${
-                                meal.active ? 'text-orange-800' : 'text-stone-700'
+                              className={`shrink-0 text-base ${
+                                meal.active ? 'tdb-price' : 'font-bold text-text-muted tabular-nums'
                               }`}
                             >
                               {formatINR(meal.price)}
                             </span>
                           </div>
-                          <p className="text-sm text-stone-700 break-words">{meal.description}</p>
+                          <p className="text-sm text-text-muted break-words">{meal.description}</p>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3">
                           {meal.active ? (
                             <>
-                              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                                Available
-                              </span>
+                              <StatusBadge tone="success">Available</StatusBadge>
                               <button
                                 type="button"
                                 onClick={() => handleAddToCart(meal)}
@@ -418,17 +420,15 @@ export function MealsListPage() {
                                     ? `Add another ${meal.name} (${inCartQty} in cart)`
                                     : `Add ${meal.name} to cart`
                                 }
-                                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-orange-800 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-900 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-700"
+                                className="tdb-btn-primary px-3.5 text-xs"
                               >
                                 {inCartQty > 0 ? `Add (+1) · ${inCartQty}` : 'Add to cart'}
                               </button>
                             </>
                           ) : (
                             <>
-                              <span className="inline-flex items-center rounded-full bg-stone-200 px-2.5 py-0.5 text-xs font-semibold text-stone-800">
-                                Unavailable
-                              </span>
-                              <span className="text-xs font-medium text-stone-700">
+                              <StatusBadge tone="neutral">Unavailable</StatusBadge>
+                              <span className="text-xs font-medium text-text-muted">
                                 Not offered for ordering
                               </span>
                             </>
