@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getCentres, getMeals } from '../api';
-import type { Centre, Meal } from '../types';
+import { createOrder, getCentres, getMeals } from '../api';
+import type { Centre, Meal, Order } from '../types';
 import {
   clearPersistedCart,
   loadPersistedCart,
@@ -12,8 +12,16 @@ import {
 import { formatINR } from '../utils/currency';
 import { CartSummary } from './CartSummary';
 import { ErrorBanner } from './ErrorBanner';
-import { OrderForm } from './OrderForm';
+import { OrderConfirmation } from './OrderConfirmation';
+import { OrderForm, type OrderFormValues } from './OrderForm';
 import { StatusBadge } from './StatusBadge';
+
+function createIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `order-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export function MealsListPage() {
   const initialCartRef = useRef<ReturnType<typeof loadPersistedCart> | undefined>(undefined);
@@ -42,6 +50,12 @@ export function MealsListPage() {
   );
   const [pendingCentreId, setPendingCentreId] = useState<string | null>(null);
   const [cartHydrated, setCartHydrated] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const isSubmittingRef = useRef(false);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,6 +187,8 @@ export function MealsListPage() {
     setSelectedCentreId(pendingCentreId);
     setPendingCentreId(null);
     setSearchQuery('');
+    setSubmitError(null);
+    idempotencyKeyRef.current = null;
   }
 
   function handleCancelCentreSwitch() {
@@ -186,6 +202,8 @@ export function MealsListPage() {
 
   function handleAddToCart(meal: Meal) {
     if (!meal.active) return;
+    idempotencyKeyRef.current = null;
+    setSubmitError(null);
     setCartItems((prev) => {
       const existing = prev.find((item) => item.mealId === meal.id);
       if (existing) {
@@ -199,6 +217,8 @@ export function MealsListPage() {
   }
 
   function handleUpdateQuantity(mealId: string, nextQuantity: number) {
+    idempotencyKeyRef.current = null;
+    setSubmitError(null);
     const clamped = Math.max(MIN_ITEM_QTY, Math.min(MAX_ITEM_QTY, nextQuantity));
     setCartItems((prev) =>
       prev.map((item) => (item.mealId === mealId ? { ...item, quantity: clamped } : item)),
@@ -206,7 +226,69 @@ export function MealsListPage() {
   }
 
   function handleRemoveItem(mealId: string) {
+    idempotencyKeyRef.current = null;
+    setSubmitError(null);
     setCartItems((prev) => prev.filter((item) => item.mealId !== mealId));
+  }
+
+  function handleFormFieldEdited() {
+    idempotencyKeyRef.current = null;
+    if (submitError) {
+      setSubmitError(null);
+    }
+  }
+
+  async function handleSubmitOrder(values: OrderFormValues): Promise<void> {
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current = createIdempotencyKey();
+    }
+
+    try {
+      const order = await createOrder({
+        centreId: selectedCentreId,
+        diningHallId: values.diningHallId,
+        pilgrimName: values.pilgrimName,
+        phone: values.phone,
+        date: values.date,
+        items: cartItems.map((item) => ({
+          mealId: item.mealId,
+          quantity: item.quantity,
+        })),
+        idempotencyKey: idempotencyKeyRef.current,
+      });
+
+      setConfirmedOrder(order);
+      setCartItems([]);
+      clearPersistedCart();
+      idempotencyKeyRef.current = null;
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Unable to place your order. Please try again.';
+      setSubmitError(message);
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+    }
+  }
+
+  function handleStartNewOrder() {
+    setConfirmedOrder(null);
+    setSubmitError(null);
+    idempotencyKeyRef.current = null;
+  }
+
+  if (confirmedOrder) {
+    return (
+      <OrderConfirmation
+        order={confirmedOrder}
+        onStartNewOrder={handleStartNewOrder}
+      />
+    );
   }
 
   return (
@@ -449,7 +531,14 @@ export function MealsListPage() {
             onUpdateQuantity={handleUpdateQuantity}
             onRemoveItem={handleRemoveItem}
           />
-          <OrderForm centreId={selectedCentreId} cartIsEmpty={cartItems.length === 0} />
+          <OrderForm
+            centreId={selectedCentreId}
+            cartIsEmpty={cartItems.length === 0}
+            isSubmitting={isSubmitting}
+            submitError={submitError}
+            onSubmitOrder={(values) => handleSubmitOrder(values)}
+            onClearSubmitError={handleFormFieldEdited}
+          />
         </aside>
       </div>
     </section>
