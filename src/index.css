@@ -10,8 +10,14 @@
     color: var(--color-primary-dark);
   }
 
-  :focus-visible {
+  :not(input):not(select):not(textarea):focus-visible {
     outline: 2px solid var(--color-primary-dark);
     outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply focus:outline-none focus:ring-2 focus:ring-stone-300 focus:border-stone-400;
   }
 }
