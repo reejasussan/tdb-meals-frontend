@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createOrder, getCentres, getMeals } from '../api';
 import type { Centre, Meal, Order } from '../types';
 import {
+  calculateCartCount,
+  calculateCartTotal,
   clearPersistedCart,
   loadPersistedCart,
   MAX_ITEM_QTY,
@@ -303,6 +305,20 @@ export function MealsListPage() {
           order.
         </p>
       </div>
+
+      {cartItems.length > 0 && (
+        <a
+          href="#cart-heading"
+          className="tdb-btn-secondary w-full justify-between lg:hidden"
+        >
+          <span>
+            Cart: {calculateCartCount(cartItems)}{' '}
+            {calculateCartCount(cartItems) === 1 ? 'coupon' : 'coupons'} ·{' '}
+            {formatINR(calculateCartTotal(cartItems))}
+          </span>
+          <span aria-hidden="true">Jump to cart ↓</span>
+        </a>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-5">
