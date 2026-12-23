@@ -48,7 +48,7 @@ describe('mockApi', () => {
       centreId: 'centre-sabarimala',
       diningHallId: 'hall-sab-1',
       pilgrimName: 'Arjun Menon',
-      phone: '+91 98470 55566',
+      phone: '9847055566',
       date: getTodayLocalDate(),
       items: [
         { mealId: 'meal-sab-2', quantity: 2 }, // Veg Lunch Thali ₹60 × 2 = ₹120
@@ -69,7 +69,7 @@ describe('mockApi', () => {
     expect(list.total).toBe(1);
   });
 
-  it('rejects inactive meals and past dates in createOrder', async () => {
+  it('rejects inactive meals, past dates, and invalid name/phone in createOrder', async () => {
     await expect(
       createOrder({
         centreId: 'centre-sabarimala',
@@ -91,6 +91,28 @@ describe('mockApi', () => {
         items: [{ mealId: 'meal-sab-1', quantity: 1 }],
       }),
     ).rejects.toThrow(/today or a future date/i);
+
+    await expect(
+      createOrder({
+        centreId: 'centre-sabarimala',
+        diningHallId: 'hall-sab-1',
+        pilgrimName: 'Anand K Menon',
+        phone: '9847012345',
+        date: getTodayLocalDate(),
+        items: [{ mealId: 'meal-sab-1', quantity: 1 }],
+      }),
+    ).rejects.toThrow(/at most one space/i);
+
+    await expect(
+      createOrder({
+        centreId: 'centre-sabarimala',
+        diningHallId: 'hall-sab-1',
+        pilgrimName: 'Test Pilgrim',
+        phone: '+91 9847055566',
+        date: getTodayLocalDate(),
+        items: [{ mealId: 'meal-sab-1', quantity: 1 }],
+      }),
+    ).rejects.toThrow(/exactly 10 digits/i);
   });
 
   it('filters orders by status, phone, and date with pagination', async () => {

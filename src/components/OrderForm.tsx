@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getDiningHalls } from '../api';
 import type { DiningHall } from '../types';
 import { getTodayLocalDate, isPastLocalDate } from '../utils/date';
-import { isValidIndianPhone } from '../utils/phone';
+import { getPilgrimNameError, sanitizePilgrimNameInput } from '../utils/name';
+import { isValidPhone } from '../utils/phone';
 import { ErrorBanner } from './ErrorBanner';
 
 export interface OrderFormValues {
@@ -122,17 +123,15 @@ export function OrderForm({
       nextErrors.cart = 'Add at least one meal to your cart before placing an order.';
     }
 
-    const trimmedName = currentValues.pilgrimName.trim();
-    if (!trimmedName) {
-      nextErrors.pilgrimName = 'Enter the pilgrim name.';
-    } else if (trimmedName.length < 2) {
-      nextErrors.pilgrimName = 'Name must be at least 2 characters.';
+    const nameError = getPilgrimNameError(currentValues.pilgrimName);
+    if (nameError) {
+      nextErrors.pilgrimName = nameError;
     }
 
-    if (!currentValues.phone.trim()) {
-      nextErrors.phone = 'Enter a 10-digit mobile number.';
-    } else if (!isValidIndianPhone(currentValues.phone)) {
-      nextErrors.phone = 'Enter a valid 10-digit Indian mobile number (starting with 6–9).';
+    if (!currentValues.phone) {
+      nextErrors.phone = 'Enter a 10-digit phone number.';
+    } else if (!isValidPhone(currentValues.phone)) {
+      nextErrors.phone = 'Enter exactly 10 digits with no spaces, letters, or special characters.';
     }
 
     const hallExists = halls.some((hall) => hall.id === currentValues.diningHallId);
@@ -225,13 +224,21 @@ export function OrderForm({
             type="text"
             autoComplete="name"
             value={values.pilgrimName}
-            onChange={(event) => updateField('pilgrimName', event.target.value)}
+            onChange={(event) => {
+              const sanitized = sanitizePilgrimNameInput(event.target.value);
+              updateField('pilgrimName', sanitized);
+            }}
             disabled={isSubmitting}
             aria-invalid={errors.pilgrimName ? true : undefined}
-            aria-describedby={errors.pilgrimName ? 'pilgrim-name-error' : undefined}
+            aria-describedby={errors.pilgrimName ? 'pilgrim-name-error' : 'pilgrim-name-hint'}
             placeholder="e.g. Anand Krishnan"
             className={`tdb-input ${errors.pilgrimName ? 'border-status-cancelled-text' : ''}`}
           />
+          {!errors.pilgrimName && (
+            <p id="pilgrim-name-hint" className="text-xs text-text-muted">
+              Letters, periods (.), and at most one space (up to 20 letters).
+            </p>
+          )}
           {errors.pilgrimName && (
             <p
               id="pilgrim-name-error"
@@ -252,9 +259,13 @@ export function OrderForm({
             id="pilgrim-phone"
             type="tel"
             autoComplete="tel"
-            inputMode="tel"
+            inputMode="numeric"
+            maxLength={10}
             value={values.phone}
-            onChange={(event) => updateField('phone', event.target.value)}
+            onChange={(event) => {
+              const digitsOnly = event.target.value.replace(/\D/g, '').slice(0, 10);
+              updateField('phone', digitsOnly);
+            }}
             disabled={isSubmitting}
             aria-invalid={errors.phone ? true : undefined}
             aria-describedby={errors.phone ? 'pilgrim-phone-error' : 'pilgrim-phone-hint'}
@@ -263,7 +274,7 @@ export function OrderForm({
           />
           {!errors.phone && (
             <p id="pilgrim-phone-hint" className="text-xs text-text-muted">
-              10-digit Indian mobile number (+91 optional).
+              10 digits only (no spaces, letters, or special characters).
             </p>
           )}
           {errors.phone && (

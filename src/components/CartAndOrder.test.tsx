@@ -102,10 +102,59 @@ describe('Cart and Order Form', () => {
     await user.click(screen.getByRole('button', { name: /place order/i }));
 
     expect(screen.getByText(/enter the pilgrim name/i)).toBeInTheDocument();
-    expect(screen.getByText(/valid 10-digit indian mobile number/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/exactly 10 digits with no spaces, letters, or special characters/i),
+    ).toBeInTheDocument();
     expect(screen.getByText(/meal date cannot be in the past/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/pilgrim name/i)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText(/pilgrim name/i)).toHaveFocus();
+  });
+
+  it('blocks invalid name and phone characters on input and enforces limits', async () => {
+    const user = userEvent.setup();
+    render(<MealsListPage />);
+
+    await screen.findByRole('heading', { name: 'Breakfast' });
+    await user.click(screen.getByRole('button', { name: /add breakfast to cart/i }));
+
+    const nameInput = screen.getByLabelText(/pilgrim name/i);
+    const phoneInput = screen.getByLabelText(/phone number/i);
+    const submitBtn = screen.getByRole('button', { name: /place order/i });
+
+    await user.type(nameInput, 'Anand@123');
+    expect(nameInput).toHaveValue('Anand');
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'R. Krishnan');
+    expect(nameInput).toHaveValue('R. Krishnan');
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Anand K Menon');
+    expect(nameInput).toHaveValue('Anand KMenon');
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'A'.repeat(25));
+    expect(nameInput).toHaveValue('A'.repeat(20));
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'A');
+
+    await user.type(phoneInput, '98470 12345');
+    expect(phoneInput).toHaveValue('9847012345');
+
+    await user.clear(phoneInput);
+    await user.type(phoneInput, '98470abcde!@#');
+    expect(phoneInput).toHaveValue('98470');
+
+    await user.click(submitBtn);
+    expect(screen.getByText(/at least 2 letters/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/exactly 10 digits with no spaces, letters, or special characters/i),
+    ).toBeInTheDocument();
+
+    await user.clear(phoneInput);
+    await user.type(phoneInput, '98470123456789');
+    expect(phoneInput).toHaveValue('9847012345');
   });
 
   it('places an order for the chosen centre dining hall and shows confirmation', async () => {
