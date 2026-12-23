@@ -180,11 +180,11 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
   const today = getTodayLocalDate();
 
   return (
-    <section
-      aria-labelledby="order-form-heading"
-      className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
-    >
-      <h3 id="order-form-heading" className="border-b border-stone-200 pb-3 text-base font-bold text-stone-900">
+    <section aria-labelledby="order-form-heading" className="tdb-card p-4 sm:p-5">
+      <h3
+        id="order-form-heading"
+        className="border-b border-border-subtle pb-3 text-base font-bold text-primary-dark"
+      >
         Order Details
       </h3>
 
@@ -192,14 +192,14 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
         {errors.cart && (
           <p
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-900"
+            className="rounded-lg border border-status-cancelled-border bg-status-cancelled-bg px-3 py-2 text-xs font-medium text-status-cancelled-text"
           >
             {errors.cart}
           </p>
         )}
 
         <div className="space-y-1">
-          <label htmlFor="pilgrim-name" className="block text-sm font-semibold text-stone-900">
+          <label htmlFor="pilgrim-name" className="block text-sm font-semibold text-primary-dark">
             Pilgrim name
           </label>
           <input
@@ -212,19 +212,21 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             aria-invalid={errors.pilgrimName ? true : undefined}
             aria-describedby={errors.pilgrimName ? 'pilgrim-name-error' : undefined}
             placeholder="e.g. Anand Krishnan"
-            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 ${
-              errors.pilgrimName ? 'border-red-600' : 'border-stone-300'
-            }`}
+            className={`tdb-input ${errors.pilgrimName ? 'border-status-cancelled-text' : ''}`}
           />
           {errors.pilgrimName && (
-            <p id="pilgrim-name-error" role="alert" className="text-xs font-medium text-red-800">
+            <p
+              id="pilgrim-name-error"
+              role="alert"
+              className="text-xs font-medium text-status-cancelled-text"
+            >
               {errors.pilgrimName}
             </p>
           )}
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="pilgrim-phone" className="block text-sm font-semibold text-stone-900">
+          <label htmlFor="pilgrim-phone" className="block text-sm font-semibold text-primary-dark">
             Phone number
           </label>
           <input
@@ -238,17 +240,19 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             aria-invalid={errors.phone ? true : undefined}
             aria-describedby={errors.phone ? 'pilgrim-phone-error' : 'pilgrim-phone-hint'}
             placeholder="e.g. 9847012345"
-            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 ${
-              errors.phone ? 'border-red-600' : 'border-stone-300'
-            }`}
+            className={`tdb-input ${errors.phone ? 'border-status-cancelled-text' : ''}`}
           />
           {!errors.phone && (
-            <p id="pilgrim-phone-hint" className="text-xs text-stone-600">
+            <p id="pilgrim-phone-hint" className="text-xs text-text-muted">
               10-digit Indian mobile number (+91 optional).
             </p>
           )}
           {errors.phone && (
-            <p id="pilgrim-phone-error" role="alert" className="text-xs font-medium text-red-800">
+            <p
+              id="pilgrim-phone-error"
+              role="alert"
+              className="text-xs font-medium text-status-cancelled-text"
+            >
               {errors.phone}
             </p>
           )}
@@ -257,7 +261,7 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
         <div className="space-y-1">
           {hallsError ? (
             <>
-              <p className="block text-sm font-semibold text-stone-900">Dining hall</p>
+              <p className="block text-sm font-semibold text-primary-dark">Dining hall</p>
               <ErrorBanner
                 message={hallsError}
                 onRetry={() => setHallsAttempt((count) => count + 1)}
@@ -265,7 +269,7 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             </>
           ) : (
             <>
-              <label htmlFor="dining-hall" className="block text-sm font-semibold text-stone-900">
+              <label htmlFor="dining-hall" className="block text-sm font-semibold text-primary-dark">
                 Dining hall
               </label>
               <select
@@ -276,9 +280,7 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
                 disabled={!centreId || hallsLoading || halls.length === 0}
                 aria-invalid={errors.diningHallId ? true : undefined}
                 aria-describedby={errors.diningHallId ? 'dining-hall-error' : undefined}
-                className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 ${
-                  errors.diningHallId ? 'border-red-600' : 'border-stone-300'
-                }`}
+                className={`tdb-input ${errors.diningHallId ? 'border-status-cancelled-text' : ''}`}
               >
                 {hallsLoading && <option value="">Loading dining halls...</option>}
                 {!hallsLoading && halls.length === 0 && (
@@ -293,14 +295,18 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             </>
           )}
           {errors.diningHallId && (
-            <p id="dining-hall-error" role="alert" className="text-xs font-medium text-red-800">
+            <p
+              id="dining-hall-error"
+              role="alert"
+              className="text-xs font-medium text-status-cancelled-text"
+            >
               {errors.diningHallId}
             </p>
           )}
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="meal-date" className="block text-sm font-semibold text-stone-900">
+          <label htmlFor="meal-date" className="block text-sm font-semibold text-primary-dark">
             Meal date
           </label>
           <input
@@ -312,12 +318,14 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             onChange={(event) => updateField('date', event.target.value)}
             aria-invalid={errors.date ? true : undefined}
             aria-describedby={errors.date ? 'meal-date-error' : undefined}
-            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 ${
-              errors.date ? 'border-red-600' : 'border-stone-300'
-            }`}
+            className={`tdb-input ${errors.date ? 'border-status-cancelled-text' : ''}`}
           />
           {errors.date && (
-            <p id="meal-date-error" role="alert" className="text-xs font-medium text-red-800">
+            <p
+              id="meal-date-error"
+              role="alert"
+              className="text-xs font-medium text-status-cancelled-text"
+            >
               {errors.date}
             </p>
           )}
@@ -327,16 +335,13 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
           <p
             role="status"
             aria-live="polite"
-            className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900"
+            className="rounded-lg border border-status-success-border bg-status-success-bg px-3 py-2 text-xs font-medium text-status-success-text"
           >
             {validatedMessage}
           </p>
         )}
 
-        <button
-          type="submit"
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-900 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-700"
-        >
+        <button type="submit" className="tdb-btn-primary min-h-11 w-full py-2.5">
           Place order
         </button>
       </form>
