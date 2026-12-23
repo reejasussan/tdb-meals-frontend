@@ -110,7 +110,7 @@ describe('Cart and Order Form', () => {
     expect(screen.getByLabelText(/pilgrim name/i)).toHaveFocus();
   });
 
-  it('rejects invalid name characters, extra spaces, >20 letters, and non-digit phone values', async () => {
+  it('blocks non-digit phone characters on input and enforces name rules', async () => {
     const user = userEvent.setup();
     render(<MealsListPage />);
 
@@ -123,6 +123,12 @@ describe('Cart and Order Form', () => {
 
     await user.type(nameInput, 'Anand@123');
     await user.type(phoneInput, '98470 12345');
+    expect(phoneInput).toHaveValue('9847012345');
+
+    await user.clear(phoneInput);
+    await user.type(phoneInput, '98470abcde!@#');
+    expect(phoneInput).toHaveValue('98470');
+
     await user.click(submitBtn);
     expect(
       screen.getByText(/only contain letters, periods \(\.\), and at most one space/i),
@@ -131,15 +137,14 @@ describe('Cart and Order Form', () => {
       screen.getByText(/exactly 10 digits with no spaces, letters, or special characters/i),
     ).toBeInTheDocument();
 
+    await user.clear(phoneInput);
+    await user.type(phoneInput, '98470123456789');
+    expect(phoneInput).toHaveValue('9847012345');
+
     await user.clear(nameInput);
     await user.type(nameInput, 'Anand K Menon');
-    await user.clear(phoneInput);
-    await user.type(phoneInput, '98470abcde');
     await user.click(submitBtn);
     expect(screen.getByText(/at most one space/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/exactly 10 digits with no spaces, letters, or special characters/i),
-    ).toBeInTheDocument();
 
     await user.clear(nameInput);
     await user.type(nameInput, 'A'.repeat(21));

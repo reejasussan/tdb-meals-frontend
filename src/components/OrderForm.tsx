@@ -251,9 +251,13 @@ export function OrderForm({
             id="pilgrim-phone"
             type="tel"
             autoComplete="tel"
-            inputMode="tel"
+            inputMode="numeric"
+            maxLength={10}
             value={values.phone}
-            onChange={(event) => updateField('phone', event.target.value)}
+            onChange={(event) => {
+              const digitsOnly = event.target.value.replace(/\D/g, '').slice(0, 10);
+              updateField('phone', digitsOnly);
+            }}
             disabled={isSubmitting}
             aria-invalid={errors.phone ? true : undefined}
             aria-describedby={errors.phone ? 'pilgrim-phone-error' : 'pilgrim-phone-hint'}
