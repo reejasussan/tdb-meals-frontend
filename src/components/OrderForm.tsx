@@ -112,9 +112,7 @@ export function OrderForm({
       if (!prev[field]) return prev;
       return { ...prev, [field]: undefined };
     });
-    if (submitError) {
-      onClearSubmitError();
-    }
+    onClearSubmitError();
   }
 
   function validate(currentValues: OrderFormValues): OrderFormErrors {

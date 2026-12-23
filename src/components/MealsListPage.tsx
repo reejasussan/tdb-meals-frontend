@@ -186,6 +186,8 @@ export function MealsListPage() {
     setSelectedCentreId(pendingCentreId);
     setPendingCentreId(null);
     setSearchQuery('');
+    setSubmitError(null);
+    idempotencyKeyRef.current = null;
   }
 
   function handleCancelCentreSwitch() {
@@ -226,6 +228,13 @@ export function MealsListPage() {
     idempotencyKeyRef.current = null;
     setSubmitError(null);
     setCartItems((prev) => prev.filter((item) => item.mealId !== mealId));
+  }
+
+  function handleFormFieldEdited() {
+    idempotencyKeyRef.current = null;
+    if (submitError) {
+      setSubmitError(null);
+    }
   }
 
   async function handleSubmitOrder(values: OrderFormValues): Promise<void> {
@@ -528,7 +537,7 @@ export function MealsListPage() {
             isSubmitting={isSubmitting}
             submitError={submitError}
             onSubmitOrder={(values) => handleSubmitOrder(values)}
-            onClearSubmitError={() => setSubmitError(null)}
+            onClearSubmitError={handleFormFieldEdited}
           />
         </aside>
       </div>
