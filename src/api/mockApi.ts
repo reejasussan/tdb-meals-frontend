@@ -10,7 +10,8 @@ import type {
   PaginatedOrders,
 } from '../types';
 import { isPastLocalDate } from '../utils/date';
-import { normalizePhone } from '../utils/phone';
+import { getPilgrimNameError } from '../utils/name';
+import { isValidPhone, normalizePhone } from '../utils/phone';
 import { buildSeedOrders, SEED_CENTRES, SEED_DINING_HALLS, SEED_MEALS } from './seed';
 
 export class ApiError extends Error {
@@ -133,15 +134,19 @@ export async function createOrder(request: CreateOrderRequest): Promise<Order> {
     throw new ApiError('Selected dining hall is not valid for this centre.', 'VALIDATION_ERROR');
   }
 
+  const nameError = getPilgrimNameError(request.pilgrimName);
+  if (nameError) {
+    throw new ApiError(nameError, 'VALIDATION_ERROR');
+  }
   const trimmedName = request.pilgrimName.trim();
-  if (!trimmedName) {
-    throw new ApiError('Pilgrim name is required.', 'VALIDATION_ERROR');
-  }
 
-  const normalizedPhone = normalizePhone(request.phone);
-  if (!/^[6-9]\d{9}$/.test(normalizedPhone)) {
-    throw new ApiError('Enter a valid 10-digit Indian mobile number.', 'VALIDATION_ERROR');
+  if (!isValidPhone(request.phone)) {
+    throw new ApiError(
+      'Enter exactly 10 digits with no spaces, letters, or special characters.',
+      'VALIDATION_ERROR',
+    );
   }
+  const normalizedPhone = request.phone;
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(request.date) || isPastLocalDate(request.date)) {
     throw new ApiError('Meal date must be today or a future date.', 'VALIDATION_ERROR');

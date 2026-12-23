@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getDiningHalls } from '../api';
 import type { DiningHall } from '../types';
 import { getTodayLocalDate, isPastLocalDate } from '../utils/date';
-import { isValidIndianPhone } from '../utils/phone';
+import { getPilgrimNameError } from '../utils/name';
+import { isValidPhone } from '../utils/phone';
 import { ErrorBanner } from './ErrorBanner';
 
 export interface OrderFormValues {
@@ -122,17 +123,15 @@ export function OrderForm({
       nextErrors.cart = 'Add at least one meal to your cart before placing an order.';
     }
 
-    const trimmedName = currentValues.pilgrimName.trim();
-    if (!trimmedName) {
-      nextErrors.pilgrimName = 'Enter the pilgrim name.';
-    } else if (trimmedName.length < 2) {
-      nextErrors.pilgrimName = 'Name must be at least 2 characters.';
+    const nameError = getPilgrimNameError(currentValues.pilgrimName);
+    if (nameError) {
+      nextErrors.pilgrimName = nameError;
     }
 
-    if (!currentValues.phone.trim()) {
-      nextErrors.phone = 'Enter a 10-digit mobile number.';
-    } else if (!isValidIndianPhone(currentValues.phone)) {
-      nextErrors.phone = 'Enter a valid 10-digit Indian mobile number (starting with 6–9).';
+    if (!currentValues.phone) {
+      nextErrors.phone = 'Enter a 10-digit phone number.';
+    } else if (!isValidPhone(currentValues.phone)) {
+      nextErrors.phone = 'Enter exactly 10 digits with no spaces, letters, or special characters.';
     }
 
     const hallExists = halls.some((hall) => hall.id === currentValues.diningHallId);
@@ -263,7 +262,7 @@ export function OrderForm({
           />
           {!errors.phone && (
             <p id="pilgrim-phone-hint" className="text-xs text-text-muted">
-              10-digit Indian mobile number (+91 optional).
+              10 digits only (no spaces, letters, or special characters).
             </p>
           )}
           {errors.phone && (

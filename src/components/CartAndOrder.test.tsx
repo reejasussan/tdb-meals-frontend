@@ -102,10 +102,49 @@ describe('Cart and Order Form', () => {
     await user.click(screen.getByRole('button', { name: /place order/i }));
 
     expect(screen.getByText(/enter the pilgrim name/i)).toBeInTheDocument();
-    expect(screen.getByText(/valid 10-digit indian mobile number/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/exactly 10 digits with no spaces, letters, or special characters/i),
+    ).toBeInTheDocument();
     expect(screen.getByText(/meal date cannot be in the past/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/pilgrim name/i)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText(/pilgrim name/i)).toHaveFocus();
+  });
+
+  it('rejects invalid name characters, extra spaces, >20 letters, and non-digit phone values', async () => {
+    const user = userEvent.setup();
+    render(<MealsListPage />);
+
+    await screen.findByRole('heading', { name: 'Breakfast' });
+    await user.click(screen.getByRole('button', { name: /add breakfast to cart/i }));
+
+    const nameInput = screen.getByLabelText(/pilgrim name/i);
+    const phoneInput = screen.getByLabelText(/phone number/i);
+    const submitBtn = screen.getByRole('button', { name: /place order/i });
+
+    await user.type(nameInput, 'Anand@123');
+    await user.type(phoneInput, '98470 12345');
+    await user.click(submitBtn);
+    expect(
+      screen.getByText(/only contain letters, periods \(\.\), and at most one space/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/exactly 10 digits with no spaces, letters, or special characters/i),
+    ).toBeInTheDocument();
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Anand K Menon');
+    await user.clear(phoneInput);
+    await user.type(phoneInput, '98470abcde');
+    await user.click(submitBtn);
+    expect(screen.getByText(/at most one space/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/exactly 10 digits with no spaces, letters, or special characters/i),
+    ).toBeInTheDocument();
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'A'.repeat(21));
+    await user.click(submitBtn);
+    expect(screen.getByText(/must not exceed 20 letters/i)).toBeInTheDocument();
   });
 
   it('places an order for the chosen centre dining hall and shows confirmation', async () => {
