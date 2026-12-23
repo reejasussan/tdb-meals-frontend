@@ -314,26 +314,23 @@ export function MealsListPage() {
               >
                 Pilgrim centre
               </label>
-              <div className="relative">
-                <MapPinIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <select
-                  id="centre-select"
-                  value={selectedCentreId}
-                  onChange={(event) => handleCentreChange(event.target.value)}
-                  disabled={centresLoading || centres.length === 0}
-                  className="tdb-input pl-9"
-                >
-                  {centresLoading && <option value="">Loading centres...</option>}
-                  {!centresLoading && centres.length === 0 && (
-                    <option value="">No centres available</option>
-                  )}
-                  {centres.map((centre) => (
-                    <option key={centre.id} value={centre.id}>
-                      {centre.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                id="centre-select"
+                value={selectedCentreId}
+                onChange={(event) => handleCentreChange(event.target.value)}
+                disabled={centresLoading || centres.length === 0}
+                className="tdb-input"
+              >
+                {centresLoading && <option value="">Loading centres...</option>}
+                {!centresLoading && centres.length === 0 && (
+                  <option value="">No centres available</option>
+                )}
+                {centres.map((centre) => (
+                  <option key={centre.id} value={centre.id}>
+                    {centre.name}
+                  </option>
+                ))}
+              </select>
               {selectedCentre && (
                 <p className="flex items-center gap-1.5 text-xs text-text-muted">
                   <MapPinIcon className="h-3.5 w-3.5 text-slate-400" />
