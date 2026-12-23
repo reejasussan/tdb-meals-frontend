@@ -92,12 +92,20 @@ describe('MealsListPage', () => {
     const user = userEvent.setup();
     api.configureMockApi({ failureRate: 1 });
 
-    // Let centres load normally while meals fail on the first attempt
+    // Let centres and dining halls load normally while meals fail on the first attempt
     vi.spyOn(api, 'getCentres').mockResolvedValueOnce([
       {
         id: 'centre-sabarimala',
         name: 'Sabarimala Sannidhanam Pilgrim Centre',
         location: 'Pathanamthitta, Kerala',
+      },
+    ]);
+    vi.spyOn(api, 'getDiningHalls').mockResolvedValueOnce([
+      {
+        id: 'hall-sab-1',
+        centreId: 'centre-sabarimala',
+        name: 'Malikappuram Annadana Mandapam',
+        capacity: 450,
       },
     ]);
 
