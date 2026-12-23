@@ -23,10 +23,20 @@ interface OrderFormErrors {
 interface OrderFormProps {
   centreId: string;
   cartIsEmpty: boolean;
-  onValidated?: (values: OrderFormValues, hall: DiningHall) => void;
+  isSubmitting: boolean;
+  submitError: string | null;
+  onSubmitOrder: (values: OrderFormValues, hall: DiningHall) => Promise<void>;
+  onClearSubmitError: () => void;
 }
 
-export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps) {
+export function OrderForm({
+  centreId,
+  cartIsEmpty,
+  isSubmitting,
+  submitError,
+  onSubmitOrder,
+  onClearSubmitError,
+}: OrderFormProps) {
   const [halls, setHalls] = useState<DiningHall[]>([]);
   const [hallsLoading, setHallsLoading] = useState(false);
   const [hallsError, setHallsError] = useState<string | null>(null);
@@ -39,8 +49,8 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
     date: getTodayLocalDate(),
   }));
   const [errors, setErrors] = useState<OrderFormErrors>({});
-  const [validatedMessage, setValidatedMessage] = useState<string | null>(null);
 
+  const submitLockRef = useRef(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const hallRef = useRef<HTMLSelectElement>(null);
@@ -102,7 +112,9 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
       if (!prev[field]) return prev;
       return { ...prev, [field]: undefined };
     });
-    setValidatedMessage(null);
+    if (submitError) {
+      onClearSubmitError();
+    }
   }
 
   function validate(currentValues: OrderFormValues): OrderFormErrors {
@@ -151,13 +163,13 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitCurrentValues() {
+    if (submitLockRef.current || isSubmitting) return;
+
     const nextErrors = validate(values);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
-      setValidatedMessage(null);
       focusFirstInvalidField(nextErrors);
       return;
     }
@@ -165,16 +177,23 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
     const selectedHall = halls.find((hall) => hall.id === values.diningHallId);
     if (!selectedHall) return;
 
-    setValidatedMessage(
-      `Order details validated for ${values.pilgrimName.trim()} at ${selectedHall.name} on ${values.date}.`,
-    );
-    onValidated?.(
-      {
-        ...values,
-        pilgrimName: values.pilgrimName.trim(),
-      },
-      selectedHall,
-    );
+    submitLockRef.current = true;
+    try {
+      await onSubmitOrder(
+        {
+          ...values,
+          pilgrimName: values.pilgrimName.trim(),
+        },
+        selectedHall,
+      );
+    } finally {
+      submitLockRef.current = false;
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submitCurrentValues();
   }
 
   const today = getTodayLocalDate();
@@ -184,7 +203,10 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
       aria-labelledby="order-form-heading"
       className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
     >
-      <h3 id="order-form-heading" className="border-b border-stone-200 pb-3 text-base font-bold text-stone-900">
+      <h3
+        id="order-form-heading"
+        className="border-b border-stone-200 pb-3 text-base font-bold text-stone-900"
+      >
         Order Details
       </h3>
 
@@ -209,10 +231,11 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             autoComplete="name"
             value={values.pilgrimName}
             onChange={(event) => updateField('pilgrimName', event.target.value)}
+            disabled={isSubmitting}
             aria-invalid={errors.pilgrimName ? true : undefined}
             aria-describedby={errors.pilgrimName ? 'pilgrim-name-error' : undefined}
             placeholder="e.g. Anand Krishnan"
-            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 ${
+            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 ${
               errors.pilgrimName ? 'border-red-600' : 'border-stone-300'
             }`}
           />
@@ -235,10 +258,11 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             inputMode="tel"
             value={values.phone}
             onChange={(event) => updateField('phone', event.target.value)}
+            disabled={isSubmitting}
             aria-invalid={errors.phone ? true : undefined}
             aria-describedby={errors.phone ? 'pilgrim-phone-error' : 'pilgrim-phone-hint'}
             placeholder="e.g. 9847012345"
-            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 ${
+            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 ${
               errors.phone ? 'border-red-600' : 'border-stone-300'
             }`}
           />
@@ -273,7 +297,7 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
                 id="dining-hall"
                 value={values.diningHallId}
                 onChange={(event) => updateField('diningHallId', event.target.value)}
-                disabled={!centreId || hallsLoading || halls.length === 0}
+                disabled={isSubmitting || !centreId || hallsLoading || halls.length === 0}
                 aria-invalid={errors.diningHallId ? true : undefined}
                 aria-describedby={errors.diningHallId ? 'dining-hall-error' : undefined}
                 className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 ${
@@ -310,9 +334,10 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
             min={today}
             value={values.date}
             onChange={(event) => updateField('date', event.target.value)}
+            disabled={isSubmitting}
             aria-invalid={errors.date ? true : undefined}
             aria-describedby={errors.date ? 'meal-date-error' : undefined}
-            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 ${
+            className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 ${
               errors.date ? 'border-red-600' : 'border-stone-300'
             }`}
           />
@@ -323,21 +348,23 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
           )}
         </div>
 
-        {validatedMessage && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900"
-          >
-            {validatedMessage}
-          </p>
+        {submitError && (
+          <ErrorBanner
+            message={`${submitError} Your cart and details are saved.`}
+            onRetry={() => {
+              void submitCurrentValues();
+            }}
+            retryLabel="Retry order"
+          />
         )}
 
         <button
           type="submit"
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-900 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-700"
+          disabled={isSubmitting}
+          aria-busy={isSubmitting}
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-900 disabled:cursor-not-allowed disabled:bg-stone-400 disabled:text-stone-900"
         >
-          Place order
+          {isSubmitting ? 'Placing order...' : 'Place order'}
         </button>
       </form>
     </section>
