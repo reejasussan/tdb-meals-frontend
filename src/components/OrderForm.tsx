@@ -47,6 +47,12 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
   const dateRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!cartIsEmpty) {
+      setErrors((prev) => (prev.cart ? { ...prev, cart: undefined } : prev));
+    }
+  }, [cartIsEmpty]);
+
+  useEffect(() => {
     if (!centreId) {
       setHalls([]);
       setHallsError(null);
@@ -249,37 +255,42 @@ export function OrderForm({ centreId, cartIsEmpty, onValidated }: OrderFormProps
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="dining-hall" className="block text-sm font-semibold text-stone-900">
-            Dining hall
-          </label>
           {hallsError ? (
-            <ErrorBanner
-              message={hallsError}
-              onRetry={() => setHallsAttempt((count) => count + 1)}
-            />
+            <>
+              <p className="block text-sm font-semibold text-stone-900">Dining hall</p>
+              <ErrorBanner
+                message={hallsError}
+                onRetry={() => setHallsAttempt((count) => count + 1)}
+              />
+            </>
           ) : (
-            <select
-              ref={hallRef}
-              id="dining-hall"
-              value={values.diningHallId}
-              onChange={(event) => updateField('diningHallId', event.target.value)}
-              disabled={!centreId || hallsLoading || halls.length === 0}
-              aria-invalid={errors.diningHallId ? true : undefined}
-              aria-describedby={errors.diningHallId ? 'dining-hall-error' : undefined}
-              className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 ${
-                errors.diningHallId ? 'border-red-600' : 'border-stone-300'
-              }`}
-            >
-              {hallsLoading && <option value="">Loading dining halls...</option>}
-              {!hallsLoading && halls.length === 0 && (
-                <option value="">No dining halls available</option>
-              )}
-              {halls.map((hall) => (
-                <option key={hall.id} value={hall.id}>
-                  {hall.name}
-                </option>
-              ))}
-            </select>
+            <>
+              <label htmlFor="dining-hall" className="block text-sm font-semibold text-stone-900">
+                Dining hall
+              </label>
+              <select
+                ref={hallRef}
+                id="dining-hall"
+                value={values.diningHallId}
+                onChange={(event) => updateField('diningHallId', event.target.value)}
+                disabled={!centreId || hallsLoading || halls.length === 0}
+                aria-invalid={errors.diningHallId ? true : undefined}
+                aria-describedby={errors.diningHallId ? 'dining-hall-error' : undefined}
+                className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 ${
+                  errors.diningHallId ? 'border-red-600' : 'border-stone-300'
+                }`}
+              >
+                {hallsLoading && <option value="">Loading dining halls...</option>}
+                {!hallsLoading && halls.length === 0 && (
+                  <option value="">No dining halls available</option>
+                )}
+                {halls.map((hall) => (
+                  <option key={hall.id} value={hall.id}>
+                    {hall.name}
+                  </option>
+                ))}
+              </select>
+            </>
           )}
           {errors.diningHallId && (
             <p id="dining-hall-error" role="alert" className="text-xs font-medium text-red-800">

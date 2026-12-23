@@ -15,9 +15,14 @@ import { ErrorBanner } from './ErrorBanner';
 import { OrderForm } from './OrderForm';
 
 export function MealsListPage() {
+  const initialCartRef = useRef<ReturnType<typeof loadPersistedCart> | undefined>(undefined);
+  if (initialCartRef.current === undefined) {
+    initialCartRef.current = loadPersistedCart();
+  }
+
   const [centres, setCentres] = useState<Centre[]>([]);
   const [selectedCentreId, setSelectedCentreId] = useState<string>(
-    () => loadPersistedCart()?.centreId ?? '',
+    () => initialCartRef.current?.centreId ?? '',
   );
   const [centresLoading, setCentresLoading] = useState(true);
   const [centresError, setCentresError] = useState<string | null>(null);
@@ -32,7 +37,7 @@ export function MealsListPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [cartItems, setCartItems] = useState<CartItem[]>(
-    () => loadPersistedCart()?.items ?? [],
+    () => initialCartRef.current?.items ?? [],
   );
   const [pendingCentreId, setPendingCentreId] = useState<string | null>(null);
   const [cartHydrated, setCartHydrated] = useState(false);
@@ -46,14 +51,20 @@ export function MealsListPage() {
       .then((data) => {
         if (cancelled) return;
         setCentres(data);
+        const savedCentreId = initialCartRef.current?.centreId ?? '';
+        const hasValidSavedCentre =
+          savedCentreId !== '' && data.some((c) => c.id === savedCentreId);
+
+        if (savedCentreId && !hasValidSavedCentre) {
+          // Saved cart referenced an unknown centre; clear it outside state updater
+          setCartItems([]);
+          clearPersistedCart();
+          initialCartRef.current = null;
+        }
+
         setSelectedCentreId((current) => {
           if (current && data.some((c) => c.id === current)) {
             return current;
-          }
-          // Saved cart referenced an unknown centre; clear it to prevent mismatches
-          if (current) {
-            setCartItems([]);
-            clearPersistedCart();
           }
           return data[0]?.id ?? '';
         });
