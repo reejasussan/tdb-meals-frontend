@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../api';
 import { MealsListPage } from './MealsListPage';
 
@@ -8,6 +8,10 @@ describe('MealsListPage', () => {
   beforeEach(() => {
     api.resetMockDb();
     api.configureMockApi({ minDelayMs: 0, maxDelayMs: 0, failureRate: 0 });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('loads centres and displays vegetarian meal types with INR prices', async () => {
@@ -62,8 +66,10 @@ describe('MealsListPage', () => {
 
     expect(screen.getByText(/no meals match/i)).toBeInTheDocument();
 
+    const searchInput = screen.getByLabelText(/search meals/i);
     await user.click(screen.getByRole('button', { name: /clear search/i }));
-    expect(screen.getByRole('heading', { name: 'Breakfast' })).toBeInTheDocument();
+    expect(searchInput).toHaveFocus();
+    expect(await screen.findByRole('heading', { name: 'Breakfast' })).toBeInTheDocument();
   });
 
   it('loads the selected centre meals and clears search on centre switch', async () => {
@@ -87,7 +93,7 @@ describe('MealsListPage', () => {
     api.configureMockApi({ failureRate: 1 });
 
     // Let centres load normally while meals fail on the first attempt
-    const centresSpy = vi.spyOn(api, 'getCentres').mockResolvedValueOnce([
+    vi.spyOn(api, 'getCentres').mockResolvedValueOnce([
       {
         id: 'centre-sabarimala',
         name: 'Sabarimala Sannidhanam Pilgrim Centre',
@@ -105,7 +111,6 @@ describe('MealsListPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Veg Lunch Thali' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    centresSpy.mockRestore();
   });
 
   it('shows an error alert when loading centres fails and retries successfully', async () => {

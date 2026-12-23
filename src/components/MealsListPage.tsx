@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCentres, getMeals } from '../api';
 import type { Centre, Meal } from '../types';
 import { formatINR } from '../utils/currency';
@@ -17,6 +17,7 @@ export function MealsListPage() {
   const [mealsAttempt, setMealsAttempt] = useState(0);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +61,7 @@ export function MealsListPage() {
     }
 
     let cancelled = false;
+    setMeals([]);
     setMealsLoading(true);
     setMealsError(null);
 
@@ -102,6 +104,11 @@ export function MealsListPage() {
   function handleCentreChange(nextCentreId: string) {
     setSelectedCentreId(nextCentreId);
     setSearchQuery('');
+  }
+
+  function handleClearSearch() {
+    setSearchQuery('');
+    searchInputRef.current?.focus();
   }
 
   return (
@@ -148,6 +155,7 @@ export function MealsListPage() {
           </label>
           <div className="flex gap-2">
             <input
+              ref={searchInputRef}
               id="meal-search"
               type="search"
               value={searchQuery}
@@ -156,10 +164,10 @@ export function MealsListPage() {
               disabled={!selectedCentreId || mealsLoading}
               className="min-h-11 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600"
             />
-            {searchQuery.trim() !== '' && (
+            {searchQuery !== '' && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={handleClearSearch}
                 className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 hover:bg-stone-100"
               >
                 Clear
@@ -223,10 +231,10 @@ export function MealsListPage() {
                   ? 'Try a different keyword or clear the search filter.'
                   : 'Please check back later or choose another pilgrim centre.'}
               </p>
-              {searchQuery.trim() !== '' && (
+              {searchQuery !== '' && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
+                  onClick={handleClearSearch}
                   className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-100"
                 >
                   Clear search
