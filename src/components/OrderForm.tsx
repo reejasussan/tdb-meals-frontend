@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getDiningHalls } from '../api';
 import type { DiningHall } from '../types';
 import { getTodayLocalDate, isPastLocalDate } from '../utils/date';
-import { getPilgrimNameError } from '../utils/name';
+import { getPilgrimNameError, sanitizePilgrimNameInput } from '../utils/name';
 import { isValidPhone } from '../utils/phone';
 import { ErrorBanner } from './ErrorBanner';
 
@@ -224,13 +224,21 @@ export function OrderForm({
             type="text"
             autoComplete="name"
             value={values.pilgrimName}
-            onChange={(event) => updateField('pilgrimName', event.target.value)}
+            onChange={(event) => {
+              const sanitized = sanitizePilgrimNameInput(event.target.value);
+              updateField('pilgrimName', sanitized);
+            }}
             disabled={isSubmitting}
             aria-invalid={errors.pilgrimName ? true : undefined}
-            aria-describedby={errors.pilgrimName ? 'pilgrim-name-error' : undefined}
+            aria-describedby={errors.pilgrimName ? 'pilgrim-name-error' : 'pilgrim-name-hint'}
             placeholder="e.g. Anand Krishnan"
             className={`tdb-input ${errors.pilgrimName ? 'border-status-cancelled-text' : ''}`}
           />
+          {!errors.pilgrimName && (
+            <p id="pilgrim-name-hint" className="text-xs text-text-muted">
+              Letters, periods (.), and at most one space (up to 20 letters).
+            </p>
+          )}
           {errors.pilgrimName && (
             <p
               id="pilgrim-name-error"

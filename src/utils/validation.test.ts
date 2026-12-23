@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPilgrimNameError } from './name';
+import { getPilgrimNameError, sanitizePilgrimNameInput } from './name';
 import { isValidPhone } from './phone';
 
 describe('isValidPhone', () => {
@@ -40,5 +40,16 @@ describe('getPilgrimNameError', () => {
     expect(getPilgrimNameError('Anand  Nair')).toMatch(/at most one space/i);
     expect(getPilgrimNameError('Anand K Menon')).toMatch(/at most one space/i);
     expect(getPilgrimNameError('A'.repeat(21))).toMatch(/not exceed 20 letters/i);
+  });
+});
+
+describe('sanitizePilgrimNameInput', () => {
+  it('drops digits, special chars, extra spaces, and letters beyond 20 while allowing dot', () => {
+    expect(sanitizePilgrimNameInput('R. Krishnan')).toBe('R. Krishnan');
+    expect(sanitizePilgrimNameInput('Anand@123')).toBe('Anand');
+    expect(sanitizePilgrimNameInput('Anand  Nair')).toBe('Anand Nair');
+    expect(sanitizePilgrimNameInput('Anand K Menon')).toBe('Anand KMenon');
+    expect(sanitizePilgrimNameInput('A'.repeat(25))).toBe('A'.repeat(20));
+    expect(sanitizePilgrimNameInput('R. ' + 'A'.repeat(22))).toBe('R. ' + 'A'.repeat(19));
   });
 });

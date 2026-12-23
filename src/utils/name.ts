@@ -2,6 +2,34 @@ export const MAX_NAME_LETTERS = 20;
 export const MIN_NAME_LETTERS = 2;
 
 /**
+ * Live input sanitizer for pilgrim name:
+ * - Drops digits and any special characters (allows A-Z, a-z, '.', and ' ')
+ * - Keeps at most one space
+ * - Limits alphabetic characters to 20
+ */
+export function sanitizePilgrimNameInput(raw: string): string {
+  let result = '';
+  let letterCount = 0;
+  let spaceUsed = false;
+
+  for (const ch of raw) {
+    if (/[A-Za-z]/.test(ch)) {
+      if (letterCount >= MAX_NAME_LETTERS) continue;
+      result += ch;
+      letterCount += 1;
+    } else if (ch === '.') {
+      result += ch;
+    } else if (ch === ' ') {
+      if (spaceUsed) continue;
+      result += ch;
+      spaceUsed = true;
+    }
+  }
+
+  return result;
+}
+
+/**
  * Validates pilgrim name against the rules:
  * - Only ASCII alphabets (A-Z, a-z), periods (.), and spaces allowed
  * - No digits or other special characters
