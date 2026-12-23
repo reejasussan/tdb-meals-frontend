@@ -1,0 +1,38 @@
+/*
+ * TDB Meals — Application Theme Tokens (Single Source of Truth)
+ *
+ * Palette & WCAG AA contrast ratios (verified):
+ * - Primary Green (#176B45): 6.51:1 on #FFFFFF (buttons, links, active text)
+ * - Dark Green    (#174B35): 10.03:1 on #FFFFFF / 9.34:1 on #F8F7F1 (headings, hover, focus)
+ * - Cream BG      (#F8F7F1): Page background canvas
+ * - Card White    (#FFFFFF): Elevated card & form surfaces
+ * - Accent Gold   (#D6A84B): 4.57:1 with #174B35 (decorative borders, badges on/with dark green).
+ *                            Avoid using gold as text on white/cream (2.20:1).
+ * - Text Grey     (#526057): 6.63:1 on #FFFFFF / 6.17:1 on #F8F7F1 (body & secondary text)
+ */
+
+@theme {
+  /* Core brand palette */
+  --color-primary: #176B45;
+  --color-primary-dark: #174B35;
+  --color-cream: #F8F7F1;
+  --color-card: #FFFFFF;
+  --color-accent-gold: #D6A84B;
+  --color-text-muted: #526057;
+
+  /* Derived tints & neutral borders */
+  --color-primary-soft: #E8F2EC;
+  --color-primary-border: #B8D4C5;
+  --color-gold-soft: #FAF3E1;
+  --color-border-subtle: #DCE0D8;
+  --color-border-strong: #BFC7BC;
+}
+
+:root {
+  --tdb-primary: #176B45;
+  --tdb-primary-dark: #174B35;
+  --tdb-cream: #F8F7F1;
+  --tdb-card: #FFFFFF;
+  --tdb-accent-gold: #D6A84B;
+  --tdb-text-muted: #526057;
+}

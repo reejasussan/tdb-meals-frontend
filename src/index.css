@@ -1,13 +1,16 @@
 @import "tailwindcss";
+@import "./styles/theme.css";
 
 @layer base {
   html,
   body {
     overflow-x: clip;
+    background-color: var(--color-cream);
+    color: var(--color-primary-dark);
   }
 
   :focus-visible {
-    outline: 2px solid #9a3412;
+    outline: 2px solid var(--color-primary-dark);
     outline-offset: 2px;
   }
 }
